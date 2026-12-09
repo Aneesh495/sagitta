@@ -21,6 +21,7 @@ TEST_SRC = tests/test_runner.c \
            sim/engine/sagitta_sim.c \
            sim/scada/dnp3_gateway.c
 
+HEADERS = $(wildcard src/include/*.h sim/engine/*.h sim/scada/*.h)
 BIN_DIR = bin
 
 .PHONY: all clean test sim lint format check-style
@@ -30,10 +31,10 @@ all: $(BIN_DIR)/sagitta_sim $(BIN_DIR)/sagitta_test
 $(BIN_DIR):
 	mkdir -p $(BIN_DIR)
 
-$(BIN_DIR)/sagitta_sim: $(SIM_SRC) | $(BIN_DIR)
+$(BIN_DIR)/sagitta_sim: $(SIM_SRC) $(HEADERS) | $(BIN_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) $(SIM_SRC) -lm -o $@
 
-$(BIN_DIR)/sagitta_test: $(TEST_SRC) | $(BIN_DIR)
+$(BIN_DIR)/sagitta_test: $(TEST_SRC) $(HEADERS) tests/test_runner.h | $(BIN_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) $(TEST_SRC) -lm -o $@
 
 test: $(BIN_DIR)/sagitta_test
