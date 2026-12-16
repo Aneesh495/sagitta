@@ -37,8 +37,12 @@ $(BIN_DIR)/sagitta_sim: $(SIM_SRC) $(HEADERS) | $(BIN_DIR)
 $(BIN_DIR)/sagitta_test: $(TEST_SRC) $(HEADERS) tests/test_runner.h | $(BIN_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) $(TEST_SRC) -lm -o $@
 
-test: $(BIN_DIR)/sagitta_test
+$(BIN_DIR)/assert_near_contract: tests/assert_near_contract.c tests/test_runner.h | $(BIN_DIR)
+	$(CC) $(CFLAGS) tests/assert_near_contract.c -lm -o $@
+
+test: $(BIN_DIR)/sagitta_test $(BIN_DIR)/assert_near_contract
 	./$(BIN_DIR)/sagitta_test
+	./$(BIN_DIR)/assert_near_contract
 
 sim: $(BIN_DIR)/sagitta_sim
 	./$(BIN_DIR)/sagitta_sim --steps 5
