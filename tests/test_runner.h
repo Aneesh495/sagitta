@@ -27,10 +27,11 @@ extern int g_tests_failed;
 
 #define TEST_ASSERT_NEAR(a, b, eps) do { \
   g_tests_run++; \
-  float _diff = fabsf((float)(a) - (float)(b)); \
-  if (_diff > (float)(eps)) { \
-    printf("  [FAIL] %s:%d: Assertion failed: |%s - %s| = %f > %f (actual: %f, expected: %f)\n", \
-           __FILE__, __LINE__, #a, #b, _diff, (float)(eps), (float)(a), (float)(b)); \
+  float _actual = (float)(a), _expected = (float)(b), _eps = (float)(eps); \
+  float _diff = fabsf(_actual - _expected); \
+  if (!isfinite(_diff) || !(_diff <= _eps)) { \
+    printf("  [FAIL] %s:%d: Assertion failed: |%s - %s| = %f not within %f (actual: %f, expected: %f)\n", \
+           __FILE__, __LINE__, #a, #b, _diff, _eps, _actual, _expected); \
     g_tests_failed++; \
     return false; \
   } else { \
