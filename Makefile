@@ -41,6 +41,7 @@ $(BIN_DIR)/assert_near_contract: tests/assert_near_contract.c tests/test_runner.
 	$(CC) $(CFLAGS) tests/assert_near_contract.c -lm -o $@
 
 test: $(BIN_DIR)/sagitta_test $(BIN_DIR)/assert_near_contract
+	python3 -m unittest discover -s tests -p test_nesc_syntax_validator.py
 	./$(BIN_DIR)/sagitta_test
 	./$(BIN_DIR)/assert_near_contract
 

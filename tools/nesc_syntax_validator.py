@@ -5,6 +5,11 @@ import os
 import re
 import sys
 
+# Match complete comments and quoted literals as single tokens. That keeps
+# comment markers inside strings from consuming the surrounding source.
+NON_CODE = re.compile(r"""//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'""", re.DOTALL)
+
+
 def validate_nesc_file(filepath):
     errors = []
     with open(filepath, "r", encoding="utf-8") as f:
@@ -34,8 +39,9 @@ def validate_nesc_file(filepath):
                 errors.append("Configuration missing 'components' declaration")
 
         # Verify balanced braces
-        open_braces = content.count("{")
-        close_braces = content.count("}")
+        code = NON_CODE.sub(" ", content)
+        open_braces = code.count("{")
+        close_braces = code.count("}")
         if open_braces != close_braces:
             errors.append(f"Unbalanced curly braces: {open_braces} open vs {close_braces} close")
 
