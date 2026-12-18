@@ -42,6 +42,12 @@ def validate_nesc_file(filepath):
         code = NON_CODE.sub(" ", content)
         open_braces = code.count("{")
         close_braces = code.count("}")
+        depth = 0
+        for brace in re.finditer(r"[{}]", code):
+            depth += 1 if brace.group() == "{" else -1
+            if depth < 0:
+                errors.append("Closing curly brace precedes its opening")
+                break
         if open_braces != close_braces:
             errors.append(f"Unbalanced curly braces: {open_braces} open vs {close_braces} close")
 
