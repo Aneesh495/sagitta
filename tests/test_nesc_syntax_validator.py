@@ -33,5 +33,14 @@ class SyntaxValidatorTests(unittest.TestCase):
         self.assertTrue(any("Unbalanced curly braces" in error for error in errors), errors)
 
 
+    def test_equal_counts_do_not_hide_a_premature_closing_brace(self):
+        errors = self.diagnostic(
+            "module Sample { provides interface Boot; }\n"
+            "implementation } {\n"
+        )
+        self.assertTrue(any("Closing curly brace precedes its opening" in error
+                            for error in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()
