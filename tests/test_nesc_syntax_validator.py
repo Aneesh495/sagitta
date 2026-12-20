@@ -33,6 +33,18 @@ class SyntaxValidatorTests(unittest.TestCase):
         self.assertTrue(any("Unbalanced curly braces" in error for error in errors), errors)
 
 
+    def test_comments_do_not_supply_missing_module_keywords(self):
+        errors = self.diagnostic(
+            "module Sample { /* provides interface Boot; */ }\n"
+            "// implementation {}\n"
+        )
+        self.assertIn("Module missing 'implementation' block", errors)
+        self.assertIn("Module missing 'provides' or 'uses' specification", errors)
+
+    def test_commented_module_cannot_supply_a_declaration(self):
+        errors = self.diagnostic("/*\nmodule Sample { provides interface Boot; }\n*/\n")
+        self.assertEqual(errors, ["File does not declare an interface, module, or configuration"])
+
     def test_equal_counts_do_not_hide_a_premature_closing_brace(self):
         errors = self.diagnostic(
             "module Sample { provides interface Boot; }\n"
