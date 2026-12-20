@@ -18,28 +18,29 @@ def validate_nesc_file(filepath):
     filename = os.path.basename(filepath)
 
     if filename.endswith(".nc"):
+        code = NON_CODE.sub(lambda match: re.sub(r"[^\n]", " ", match.group()), content)
+
         # Check if interface, configuration, or module using declaration keywords
-        is_interface = bool(re.search(r"^\s*interface\s+\w+", content, re.MULTILINE))
-        is_module = bool(re.search(r"^\s*module\s+\w+", content, re.MULTILINE))
-        is_configuration = bool(re.search(r"^\s*configuration\s+\w+", content, re.MULTILINE))
+        is_interface = bool(re.search(r"^\s*interface\s+\w+", code, re.MULTILINE))
+        is_module = bool(re.search(r"^\s*module\s+\w+", code, re.MULTILINE))
+        is_configuration = bool(re.search(r"^\s*configuration\s+\w+", code, re.MULTILINE))
 
         if not (is_interface or is_module or is_configuration):
             errors.append("File does not declare an interface, module, or configuration")
 
         if is_module:
-            if "implementation" not in content:
+            if not re.search(r"\bimplementation\b", code):
                 errors.append("Module missing 'implementation' block")
-            if "provides" not in content and "uses" not in content:
+            if not re.search(r"\b(?:provides|uses)\b", code):
                 errors.append("Module missing 'provides' or 'uses' specification")
 
         if is_configuration:
-            if "implementation" not in content:
+            if not re.search(r"\bimplementation\b", code):
                 errors.append("Configuration missing 'implementation' block")
-            if "components" not in content:
+            if not re.search(r"\bcomponents\b", code):
                 errors.append("Configuration missing 'components' declaration")
 
         # Verify balanced braces
-        code = NON_CODE.sub(" ", content)
         open_braces = code.count("{")
         close_braces = code.count("}")
         depth = 0
