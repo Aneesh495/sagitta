@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Interactive terminal visualization for transmission line corridor catenary profiles."""
 
-import sys
-import math
+import argparse
+
+COLUMNS = 75
 
 def render_corridor_ascii(spans=5, span_length=300.0, base_sag=7.2, clearance=27.8):
     print("=" * 79)
@@ -13,7 +14,7 @@ def render_corridor_ascii(spans=5, span_length=300.0, base_sag=7.2, clearance=27
 
     # Tower height: 35 m; ground at 0 m
     rows = 15
-    cols = 75
+    cols = COLUMNS
     grid = [[" " for _ in range(cols)] for _ in range(rows)]
 
     # Draw towers
@@ -59,13 +60,13 @@ def render_corridor_ascii(spans=5, span_length=300.0, base_sag=7.2, clearance=27
     print("=" * 79)
 
 def main():
-    spans = 4
-    if len(sys.argv) > 1:
-      try:
-        spans = int(sys.argv[1])
-      except ValueError:
-        pass
-    render_corridor_ascii(spans=spans)
+    parser = argparse.ArgumentParser(description="Render the example transmission corridor")
+    parser.add_argument("spans", nargs="?", type=int, default=4,
+                        help=f"number of spans (1 to {COLUMNS - 1}, default: 4)")
+    args = parser.parse_args()
+    if not 1 <= args.spans < COLUMNS:
+        parser.error(f"spans must be between 1 and {COLUMNS - 1}")
+    render_corridor_ascii(spans=args.spans)
 
 if __name__ == "__main__":
     main()
